@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SV Tools</title>
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<script>try{if(localStorage.getItem('svtools.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<script type="module" src="js/home.js"></script>
+</head>
+<body>
+<header class="hdr"><div class="wrap">
+  <a class="brand" href="index.html"><img src="favicon.svg?v=2" alt="" width="24" height="24">SV Tools</a>
+  <div class="hctl"><button class="hico" id="theme" type="button" aria-pressed="false" aria-label="深色模式"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/></svg></button></div>
+</div></header>
+<main class="wrap">
+  <h1 class="sr">SV Tools</h1>
+  <div class="tray" id="tray" role="status" hidden><p id="trayText"></p><button class="btn small" id="trayClear" type="button">取消</button></div>
+  <div class="tabs" id="tabs" role="group" aria-label="工具分類"></div>
+  <div id="groups"></div>
+  <noscript><p>這個網站需要開啟 JavaScript 才能用。</p></noscript>
+</main>
+<footer class="ftr"><div class="wrap"><span>Copyright © 2026 StreetVoice 街聲.</span><a href="licenses.html">授權</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# 這些不會上到網站（網站是公開的，只放頁面需要的檔）
+.git
+.gitignore
+.assetsignore
+.DS_Store
+.wrangler
+build
+README.md
+CHANGELOG.md
+CLAUDE.md

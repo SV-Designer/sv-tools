@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SV Tools</title>
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<script>try{if(localStorage.getItem('svtools.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/tool.css">
+<link rel="modulepreload" href="../engine/engine.js">
+<script type="module" src="js/tool.js"></script>
+</head>
+<body>
+<header class="hdr"><div class="wrap">
+  <a class="brand" href="index.html"><img src="favicon.svg?v=2" alt="" width="24" height="24">SV Tools</a>
+  <div class="hctl"><a class="hlink" href="index.html">所有工具</a><button class="hico" id="theme" type="button" aria-pressed="false" aria-label="深色模式"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/></svg></button></div>
+</div></header>
+<main class="wrap">
+  <div class="top">
+    <h1><button class="switch" id="switch" type="button" aria-expanded="false" aria-controls="menu"><span id="title"></span><svg class="lu" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="var(--seg)" stroke="none"/><path transform="translate(5 5) scale(.75)" d="m6 9 6 6 6-6"/></svg><span class="sr">，切換工具</span></button></h1>
+    <nav class="menu" id="menu" aria-label="切換工具"></nav>
+    <p class="desc" id="desc"></p>
+  </div>
+  <div class="note err" id="notice" role="alert" hidden><div id="noticeText"></div><button class="ico" id="noticeClose" type="button" aria-label="關閉訊息"></button></div>
+  <input type="file" id="file" hidden>
+  <div class="work" id="work">
+    <section class="files" aria-label="檔案">
+      <button class="dz" id="dz" type="button">
+        <span class="dzg" id="dzGlyph" aria-hidden="true"></span>
+        <span class="dzt" id="dzTitle"></span>
+        <span class="btn main">選擇檔案</span>
+        <span class="dzs" id="dzSub"></span>
+      </button>
+      <div class="bar" id="bar" hidden><p id="count"></p><div><button class="btn small" id="add" type="button"></button><button class="btn small" id="clear" type="button">清空</button></div></div>
+      <div id="list" hidden></div>
+      <div class="note" id="hint" hidden></div>
+      <section class="box" id="results" aria-label="做好的檔案" hidden></section>
+      <section class="box" id="text" aria-label="轉好的內容" hidden><div class="boxh"><h2>轉好的內容</h2><button class="btn small" id="copy" type="button">複製全文</button></div><pre id="pre" tabindex="0"></pre></section>
+      <section class="box pagesbox" id="pages" aria-label="頁面" hidden></section>
+    </section>
+    <aside class="panel" id="panel" aria-label="選項與下載">
+      <div class="opts" id="opts"></div>
+      <div class="out" id="out" hidden></div>
+      <div class="act">
+        <p class="sum" id="sum"></p>
+        <p class="msg" id="msg" role="alert" hidden></p>
+        <button class="btn main wide" id="dl" type="button" hidden></button>
+        <button class="btn main wide" id="go" type="button"></button>
+        <div class="run" id="run" hidden>
+          <div class="runrow"><span id="runText"></span><button class="btn small" id="cancel" type="button">取消</button></div>
+          <div class="track" id="track" role="progressbar" aria-label="處理進度"><i id="fill"></i></div>
+          <p class="runnote" id="runNote" hidden></p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<div class="drop" id="drop" aria-hidden="true"><p id="dropText"></p></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="undo">復原</button></div>
+<p class="sr" id="live" aria-live="polite"></p>
+<dialog class="cmp" id="cmp" aria-labelledby="cmpName">
+  <div class="cmph"><h2 id="cmpName"></h2><div class="seg" role="group" aria-label="顯示大小"><button type="button" id="cmpFit" aria-pressed="true">符合視窗</button><button type="button" id="cmpFull" aria-pressed="false">實際大小</button></div><button class="ico" id="cmpClose" type="button" aria-label="關閉對比"></button></div>
+  <div class="stage" id="stage"><div class="pic" id="pic"><img id="imgA" alt="原圖" draggable="false"><img id="imgB" alt="壓縮後" draggable="false"></div></div>
+  <div class="split" id="split" aria-hidden="true"><i></i></div>
+  <div class="cmpf"><p id="capA"></p><input type="range" id="cmpRange" min="0" max="100" value="50" aria-label="對比位置"><p id="capB"></p></div>
+</dialog>
+<footer class="ftr"><div class="wrap"><span>Copyright © 2026 StreetVoice 街聲.</span><a href="licenses.html">授權</a></div></footer>
+</body>
+</html>
