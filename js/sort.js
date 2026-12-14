@@ -2,8 +2,10 @@
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const slide = (n, dx, dy) => { if (!calm.matches && (dx || dy)) n.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
 
+const tiles = (grid) => [...grid.querySelectorAll(':scope > .tile')]; // 最後那格「＋」不參加排序
+
 export function moveTile(grid, tile, to) {
-  const kids = [...grid.children], from = kids.indexOf(tile);
+  const kids = tiles(grid), from = kids.indexOf(tile);
   to = Math.max(0, Math.min(kids.length - 1, to));
   if (from < 0 || from === to) return false;
   const others = kids.filter((k) => k !== tile), was = others.map((k) => k.getBoundingClientRect());
@@ -20,7 +22,7 @@ export function sortable(grid, onChange) {
     const g = grid.getBoundingClientRect();
     d.tile.style.transform = `translate(${d.x - d.gx - g.left - d.tile.offsetLeft}px,${d.y - d.gy - g.top - d.tile.offsetTop}px)`;
     const cx = d.x - d.gx - g.left + d.tile.offsetWidth / 2, cy = d.y - d.gy - g.top + d.tile.offsetHeight / 2;
-    const kids = [...grid.children];
+    const kids = tiles(grid);
     const hit = kids.findIndex((k) => k !== d.tile && cx > k.offsetLeft && cx < k.offsetLeft + k.offsetWidth && cy > k.offsetTop && cy < k.offsetTop + k.offsetHeight);
     if (hit >= 0 && moveTile(grid, d.tile, hit)) { onChange(); place(); }
   };
@@ -56,7 +58,7 @@ export function sortable(grid, onChange) {
     if (d || !tile || e.button || e.target.closest('input,.x')) return;
     if (e.pointerType !== 'mouse' && !e.target.closest('.grip')) return; // 手指：格子留給捲動，拖把手才排序
     const r = tile.getBoundingClientRect();
-    d = { id: e.pointerId, tile, start: [...grid.children].indexOf(tile), sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, on: false };
+    d = { id: e.pointerId, tile, start: tiles(grid).indexOf(tile), sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, on: false };
     addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end); addEventListener('keydown', esc, true);
   });
 }

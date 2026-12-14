@@ -3,7 +3,7 @@ import { TOOLS, GROUPS, extOf, kinds } from './tools.js';
 import { DEFS } from './defs.js';
 import { sortable, moveTile } from './sort.js';
 import { compare } from './compare.js';
-import { toolIcon } from './icons.js';
+import { lucide } from './icons.js';
 
 const tool = TOOLS.find((t) => t.id === new URLSearchParams(location.search).get('t'));
 if (!tool) { location.replace('index.html'); throw new Error('沒有這個工具，回首頁'); }
@@ -12,14 +12,18 @@ const unit = def.unit || '份';
 
 /* ---------- 頁面殼 ---------- */
 document.title = `${tool.name} - SV Tools`;
-$('title').textContent = tool.name; $('desc').textContent = tool.desc;
-$('dzGlyph').innerHTML = toolIcon(tool.id);
-$('dzTitle').textContent = `把${imgs ? '圖' : tool.id === 'excel-to-md' ? '表格' : ' PDF '}拖進來`.trim();
-$('dzSub').textContent = `收 ${kinds(tool)}${imgs ? '，也可以直接貼上圖' : ''}。檔案只在你的電腦裡處理，不會上傳。`;
+$('title').textContent = tool.name;
+// 畫面上只放上傳圖示，文字留給螢幕朗讀；手機、平板沒有「拖進來」這回事，改說選檔
+const touch = matchMedia('(pointer:coarse),(max-width:600px)').matches, what = imgs ? '圖' : tool.id === 'excel-to-md' ? '表格' : ' PDF';
+$('dzTitle').innerHTML = lucide('upload');
+$('dzTitle').append(el('span', { class: 'sr', textContent: touch ? `選${tool.multi ? '幾' : '一'}${imgs ? '張' : '份'}${what}` : `把${what}${what === ' PDF' ? ' ' : ''}拖進來` }));
+$('dzSub').append(el('span', { textContent: `收 ${kinds(tool)}${imgs && !touch ? '，也可以直接貼上圖' : ''}` }), el('strong', { textContent: '檔案只在這台裝置裡處理，不會上傳' }));
 $('file').accept = tool.exts.map((e) => `.${e}`).concat(tool.exts.includes('jpg') ? '.jpeg' : []).join(',');
 $('file').multiple = tool.multi;
 $('noticeClose').innerHTML = $('cmpClose').innerHTML = IC.x;
-$('add').textContent = def.add || '換一個檔';
+const iconBtn = (n, icon, name) => { n.classList.add('round'); n.innerHTML = lucide(icon); n.title = name; n.setAttribute('aria-label', name); };
+if (def.add) iconBtn($('add'), 'plus', def.add); else $('add').textContent = '換一個檔';
+iconBtn($('clear'), 'broom', '清空');
 
 const menu = $('menu'), sw = $('switch');
 for (const g of GROUPS) menu.append(el('div', {}, el('p', { textContent: g }), ...TOOLS.filter((t) => t.group === g).map((t) => { const a = el('a', { href: `tool.html?t=${t.id}`, textContent: t.name }); if (t === tool) a.setAttribute('aria-current', 'page'); return a; })));
@@ -212,7 +216,8 @@ function build(it) {
       foot.append(el('label', { class: 'tsec' }, it.sec, '秒'));
     } else foot.append(it.meta);
     foot.append(grip);
-    it.el = el('div', { class: `tile${def.tall ? ' tall' : ''}` }, it.th, it.num, x, name, foot);
+    if (def.tall) foot.prepend(it.num); // PDF 頁面上方常是標題，編號放下面才不會蓋到
+    it.el = el('div', { class: `tile${def.tall ? ' tall' : ''}` }, it.th, def.tall ? null : it.num, x, name, foot);
   } else {
     it.save = el('div', { class: 'save' });
     it.acts = el('div', { class: 'acts' });
@@ -222,7 +227,7 @@ function build(it) {
     it.el = el('div', { class: `row${def.batch ? '' : ' single'}` }, it.th, el('div', { style: 'min-width:0' }, name, it.meta), it.save, it.acts);
     if (tool.id === 'excel-to-md') { it.th.textContent = it.ext; it.th.classList.add('fm'); }
   }
-  $('list').append(it.el);
+  put(it.el);
 }
 function wipe() { stop(); items.forEach((i) => i.el.remove()); items = []; pageRun++; pageBtns = []; $('pages').hidden = true; $('pages').replaceChildren(); result = null; failed = ''; anchor = null; if (rangeInput) o.ranges = rangeInput.value = ''; if ('sheets' in o) o.sheets = null; }
 function drop(it) {
@@ -234,14 +239,18 @@ function drop(it) {
 let undo = null, undoT;
 $('clear').addEventListener('click', () => {
   const was = items, res = result; wipe(); paint(); say([]);
-  undo = () => { if (items.length) { items = [...was, ...items]; } else { items = [...was]; result = res; } $('list').append(...items.map((i) => i.el)); was.filter((i) => !i.dim && !i.pages && !i.bad).forEach((i) => { chain = chain.then(() => inspect(i)); }); paint(); };
+  undo = () => { if (items.length) { items = [...was, ...items]; } else { items = [...was]; result = res; } put(...items.map((i) => i.el)); was.filter((i) => !i.dim && !i.pages && !i.bad).forEach((i) => { chain = chain.then(() => inspect(i)); }); paint(); };
   $('toastText').textContent = `清空了 ${was.length} ${unit}`; $('toast').hidden = false;
   clearTimeout(undoT); undoT = setTimeout(() => { $('toast').hidden = true; undo = null; }, 8000); $('dz').focus();
 });
 $('undo').addEventListener('click', () => { undo?.(); undo = null; $('toast').hidden = true; });
 
+// 可以加檔的工具：「＋」跟在最後一個檔案後面（格子版佔下一格、列表版在清單下方），都置中
+const tail = def.add && def.layout === 'tiles' ? el('div', { class: 'addcell' }, $('add')) : null;
+if (tail) $('list').append(tail); else if (def.add) $('list').after($('add'));
+function put(...els) { if (tail) tail.before(...els); else $('list').append(...els); }
 if (def.layout === 'tiles') { $('list').className = 'tiles'; sortable($('list'), reorder); } else $('list').className = 'rows';
-function reorder() { const by = new Map(items.map((i) => [i.el, i])); items = [...$('list').children].map((n) => by.get(n)); failed = ''; paint(); }
+function reorder() { const by = new Map(items.map((i) => [i.el, i])); items = [...$('list').children].filter((n) => n !== tail).map((n) => by.get(n)); failed = ''; paint(); }
 function nudge(e, it) {
   const i = items.indexOf(it), to = { ArrowLeft: i - 1, ArrowUp: i - 1, ArrowRight: i + 1, ArrowDown: i + 1, Home: 0, End: items.length - 1 }[e.key];
   if (to == null) return; e.preventDefault();
@@ -282,7 +291,8 @@ async function start() {
   const tick = (d, t) => { if (my.dead) throw gone(); my.done = d; my.total = t; my.text = `${def.busy} ${d}／${t}`; paintRun(); };
   const hadFocus = document.activeElement === $('go');
   failed = ''; my.note = !gsReady && def.firstNote; paint();
-  if (leftover) { E.cancelAll(); leftover = false; } // 只清上次取消後的殘餘；平常不關引擎，免得重新載入 if (hadFocus) $('cancel').focus(); live(def.busy);
+  if (leftover) { E.cancelAll(); leftover = false; } // 只清上次取消後的殘餘；平常不關引擎，免得重新載入
+  if (hadFocus) $('cancel').focus(); live(def.busy);
   try {
     await or(chain);
     const k = key(), opt = { ...o };
@@ -361,13 +371,14 @@ const btn = (n, text, main) => { n.textContent = text; n.classList.toggle('main'
 function paint() {
   const has = items.length > 0, ok = good(), k = key();
   $('work').classList.toggle('empty', !has);
-  $('dz').hidden = has; $('list').hidden = $('bar').hidden = !has; $('clear').hidden = !tool.multi;
+  $('dz').hidden = has; $('list').hidden = $('bar').hidden = $('add').hidden = !has; $('clear').hidden = !tool.multi;
   $('count').textContent = has && tool.multi ? `${items.length} ${unit}，${E.formatSize(items.reduce((s, i) => s + i.file.size, 0))}` : '';
   for (const f of fields) {
     f.box.hidden = !shown(f);
     if (f.type === 'num') f.input.setAttribute('aria-invalid', !(o[f.k] >= f.min && o[f.k] <= f.max));
   }
   $('opts').hidden = fields.every((f) => !shown(f));
+  $('work').classList.toggle('bare', $('opts').hidden);
   if (rangeInput) { const { err } = groups(); $('rangeTip').textContent = err || def.tip(o); $('rangeTip').classList.toggle('bad', !!err); rangeInput.setAttribute('aria-invalid', !!err); }
   items.forEach((i, n) => paintItem(i, n, k)); paintPages();
 
@@ -383,7 +394,7 @@ function paint() {
   else if (def.batch && fresh.length) label = def.label(fresh.length);
   else if (broke.length) label = `再試 ${broke.length} ${unit}`;
   else if (def.pages && has && !stop) { const { g } = groups(); if (g.length) label = tool.id === 'pdf-to-image' ? `轉成 ${g[0].length} 張圖` : o.mode === 'extract' ? `取出 ${g[0].length} 頁` : `拆成 ${g.length} 份`; }
-  btn($('go'), has && ok.length ? label : has ? '沒有可以處理的檔案' : '先加檔案', !done);
+  btn($('go'), ok.length ? label : '沒有可以處理的檔案', !done);
   $('go').disabled = !ok.length || !!stop;
   $('dl').textContent = !done ? (def.batch ? `下載已完成的 ${list.length} ${unit}` : '下載剛才的結果') : list.length > 1 ? '全部下載（zip）' : '下載'; $('dl').classList.toggle('main', done);
 
